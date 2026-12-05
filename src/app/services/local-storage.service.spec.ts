@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Storage } from '@ionic/storage-angular';
+import { ModalController } from '@ionic/angular';
+import { TranslateService } from '@ngx-translate/core';
 
 import { LocalStorageService } from './local-storage.service';
 import { AllMonthsOption, DisplayMode } from '../shared/enums';
-import { TranslateService } from '@ngx-translate/core';
-import { ModalController } from '@ionic/angular';
 import { UtilsService } from './utils.service';
 import { AppConstants } from '../shared/app.constants';
 
@@ -14,7 +14,7 @@ describe('LocalStorageService', () => {
   let utilsServiceSpy: jasmine.SpyObj<UtilsService>;
 
   const createTranslateServiceSpy = () =>
-    jasmine.createSpyObj('TranslateService', ['get', 'setDefaultLang', 'use']);
+    jasmine.createSpyObj('TranslateService', ['get', 'setFallbackLang', 'use']);
   const modalControllerSpy = jasmine.createSpyObj('ModalController', [
     'dismiss',
     'create',
@@ -205,22 +205,24 @@ describe('LocalStorageService', () => {
       expect(selectedMonth).toBe('2026-03');
     });
 
-    const TEST_NAME =
-      'should return current month from utilsService and save in local storage if no selected month is found';
-    it(TEST_NAME, async () => {
-      storageSpy.get.and.returnValue(Promise.resolve(null));
-      utilsServiceSpy.getCurrentMonth.and.returnValue('2026-04');
+    it(
+      'should return current month from utilsService and save in local storage ' +
+        'if no selected month is found',
+      async () => {
+        storageSpy.get.and.returnValue(Promise.resolve(null));
+        utilsServiceSpy.getCurrentMonth.and.returnValue('2026-04');
 
-      const selectedMonth = await service.getStatisticsSelectedMonth(
-        AllMonthsOption.SelectOptionValue,
-        false,
-      );
-      expect(selectedMonth).toBe('2026-04');
-      expect(storageSpy.set).toHaveBeenCalledWith(
-        'statisticsSelectedMonth',
-        '2026-04',
-      );
-    });
+        const selectedMonth = await service.getStatisticsSelectedMonth(
+          AllMonthsOption.SelectOptionValue,
+          false,
+        );
+        expect(selectedMonth).toBe('2026-04');
+        expect(storageSpy.set).toHaveBeenCalledWith(
+          'statisticsSelectedMonth',
+          '2026-04',
+        );
+      },
+    );
 
     it('should update to current month if stored month is past and device is not programmer', async () => {
       storageSpy.get.and.returnValue(Promise.resolve('2026-03'));
@@ -386,7 +388,7 @@ describe('LocalStorageService', () => {
 
       await service.initializeServicesAsync(translateServiceSpy);
 
-      expect(translateServiceSpy.setDefaultLang).toHaveBeenCalledWith('en');
+      expect(translateServiceSpy.setFallbackLang).toHaveBeenCalledWith('en');
       expect(translateServiceSpy.use).toHaveBeenCalledWith('en');
     });
 
@@ -416,7 +418,7 @@ describe('LocalStorageService', () => {
 
       await service.initializeServicesAsync(translateServiceSpy);
 
-      expect(translateServiceSpy.setDefaultLang).not.toHaveBeenCalled();
+      expect(translateServiceSpy.setFallbackLang).not.toHaveBeenCalled();
       expect(translateServiceSpy.use).not.toHaveBeenCalled();
     });
 
@@ -440,7 +442,7 @@ describe('LocalStorageService', () => {
         'App initialization failed:',
         new Error('Firestore UID load failed'),
       );
-      expect(translateServiceSpy.setDefaultLang).toHaveBeenCalledWith('en');
+      expect(translateServiceSpy.setFallbackLang).toHaveBeenCalledWith('en');
       expect(translateServiceSpy.use).toHaveBeenCalledWith('en');
       expect(initializeWithDefaultsSpy).toHaveBeenCalledWith(
         translateServiceSpy,

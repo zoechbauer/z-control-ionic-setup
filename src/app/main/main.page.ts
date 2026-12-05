@@ -50,6 +50,9 @@ export class MainPage implements OnInit, OnDestroy {
 
   private readonly subscriptions: Subscription[] = [];
 
+  /**
+   * Returns the name of the application from the environment configuration.
+   */
   get appName(): string {
     return environment.app.name;
   }
@@ -74,7 +77,7 @@ export class MainPage implements OnInit, OnDestroy {
     this.subscriptions.push(
       this.localStorage.selectedLanguage$.subscribe((lang) => {
         this.translate.use(lang);
-        this.translate.setDefaultLang(lang);
+        this.translate.setFallbackLang(lang);
       }),
     );
   }

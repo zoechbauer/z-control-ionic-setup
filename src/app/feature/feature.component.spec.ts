@@ -217,71 +217,75 @@ describe('FeatureComponent', () => {
         expect(component.isContingentExceeded).toBeTrue();
       });
 
-      const TEST_NAME =
-        'should show contingent exceeded toast and not call secureFeatureCloudFunction if contingent is exceeded';
-      it(TEST_NAME, async () => {
-        firestoreUtilsServiceSpy.isContingentExceeded.and.returnValue(
-          Promise.resolve(true),
-        );
-        await component.search();
+      it(
+        'should show contingent exceeded toast and not call secureFeatureCloudFunction ' +
+          'if contingent is exceeded',
+        async () => {
+          firestoreUtilsServiceSpy.isContingentExceeded.and.returnValue(
+            Promise.resolve(true),
+          );
+          await component.search();
 
-        expect(toastServiceSpy.showToast).toHaveBeenCalledWith(
-          'FEATURE.TOAST.CONTINGENT_EXCEEDED',
-          ToastAnchor.MainPage,
-        );
-        expect(component.isLoading).toBeFalse();
-        expect(
-          featureServiceSpy.secureFeatureCloudFunction,
-        ).not.toHaveBeenCalled();
-      });
+          expect(toastServiceSpy.showToast).toHaveBeenCalledWith(
+            'FEATURE.TOAST.CONTINGENT_EXCEEDED',
+            ToastAnchor.MainPage,
+          );
+          expect(component.isLoading).toBeFalse();
+          expect(
+            featureServiceSpy.secureFeatureCloudFunction,
+          ).not.toHaveBeenCalled();
+        },
+      );
 
-      const TEST_NAME_2 =
+      it(
         'should show contingent exceeded toast and clear isLoading ' +
-        'if secureFeatureCloudFunction throws an error which contains contingent';
-      it(TEST_NAME_2, async () => {
-        component.isLoading = true;
-        featureServiceSpy.secureFeatureCloudFunction.and.throwError(
-          new Error('Feature quota/contingent exceeded'),
-        );
-        await component.search();
+          'if secureFeatureCloudFunction throws an error which contains contingent',
+        async () => {
+          component.isLoading = true;
+          featureServiceSpy.secureFeatureCloudFunction.and.throwError(
+            new Error('Feature quota/contingent exceeded'),
+          );
+          await component.search();
 
-        expect(toastServiceSpy.showToast).toHaveBeenCalledWith(
-          'FEATURE.TOAST.CONTINGENT_EXCEEDED',
-          ToastAnchor.MainPage,
-        );
-        expect(toastServiceSpy.showToast).not.toHaveBeenCalledWith(
-          'FEATURE.TOAST.QUOTA_REDUCED',
-          ToastAnchor.MainPage,
-        );
-        expect(component.isLoading).toBeFalse();
-      });
+          expect(toastServiceSpy.showToast).toHaveBeenCalledWith(
+            'FEATURE.TOAST.CONTINGENT_EXCEEDED',
+            ToastAnchor.MainPage,
+          );
+          expect(toastServiceSpy.showToast).not.toHaveBeenCalledWith(
+            'FEATURE.TOAST.QUOTA_REDUCED',
+            ToastAnchor.MainPage,
+          );
+          expect(component.isLoading).toBeFalse();
+        },
+      );
 
-      const TEST_NAME_3 =
+      it(
         'should log error, show error toast and clear isLoading ' +
-        'if secureFeatureCloudFunction throws an error';
-      it(TEST_NAME_3, async () => {
-        component.isLoading = true;
-        const consoleErrorSpy = spyOn(console, 'error');
-        featureServiceSpy.secureFeatureCloudFunction.and.throwError(
-          new Error('Feature execution failed'),
-        );
-        await component.search();
+          'if secureFeatureCloudFunction throws an error',
+        async () => {
+          component.isLoading = true;
+          const consoleErrorSpy = spyOn(console, 'error');
+          featureServiceSpy.secureFeatureCloudFunction.and.throwError(
+            new Error('Feature execution failed'),
+          );
+          await component.search();
 
-        expect(consoleErrorSpy).toHaveBeenCalledWith(
-          'Feature error:',
-          new Error('Feature execution failed'),
-        );
-        expect(toastServiceSpy.showToast).toHaveBeenCalledWith(
-          'FEATURE.TOAST.ERROR_CALLING_FEATURE',
-          ToastAnchor.MainPage,
-        );
-        expect(toastServiceSpy.showToast).not.toHaveBeenCalledWith(
-          'FEATURE.TOAST.QUOTA_REDUCED',
-          ToastAnchor.MainPage,
-        );
-        expect(component.isLoading).toBeFalse();
-        (console.error as jasmine.Spy).calls.reset();
-      });
+          expect(consoleErrorSpy).toHaveBeenCalledWith(
+            'Feature error:',
+            new Error('Feature execution failed'),
+          );
+          expect(toastServiceSpy.showToast).toHaveBeenCalledWith(
+            'FEATURE.TOAST.ERROR_CALLING_FEATURE',
+            ToastAnchor.MainPage,
+          );
+          expect(toastServiceSpy.showToast).not.toHaveBeenCalledWith(
+            'FEATURE.TOAST.QUOTA_REDUCED',
+            ToastAnchor.MainPage,
+          );
+          expect(component.isLoading).toBeFalse();
+          (console.error as jasmine.Spy).calls.reset();
+        },
+      );
 
       it('should call secureFeatureCloudFunction if input is set', async () => {
         await component.search();
@@ -299,26 +303,29 @@ describe('FeatureComponent', () => {
         ).not.toHaveBeenCalled();
       });
 
-      const TEST_NAME_4 =
+      it(
         'should refresh statistics and show completion toast ' +
-        'if secureFeatureCloudFunction returns result';
-      it(TEST_NAME_4, async () => {
-        featureServiceSpy.secureFeatureCloudFunction.and.returnValue(
-          Promise.resolve({
-            feature: { text: 'Linz', related: 'upper austria' },
-          }),
-        );
-        await component.search();
+          'if secureFeatureCloudFunction returns result',
+        async () => {
+          featureServiceSpy.secureFeatureCloudFunction.and.returnValue(
+            Promise.resolve({
+              feature: { text: 'Linz', related: 'upper austria' },
+            }),
+          );
+          await component.search();
 
-        expect(featureServiceSpy.secureFeatureCloudFunction).toHaveBeenCalled();
-        expect(
-          firestoreUtilsServiceSpy.requestStatisticsRefresh,
-        ).toHaveBeenCalled();
-        expect(toastServiceSpy.showToast).toHaveBeenCalledWith(
-          'FEATURE.TOAST.QUOTA_REDUCED',
-          ToastAnchor.MainPage,
-        );
-      });
+          expect(
+            featureServiceSpy.secureFeatureCloudFunction,
+          ).toHaveBeenCalled();
+          expect(
+            firestoreUtilsServiceSpy.requestStatisticsRefresh,
+          ).toHaveBeenCalled();
+          expect(toastServiceSpy.showToast).toHaveBeenCalledWith(
+            'FEATURE.TOAST.QUOTA_REDUCED',
+            ToastAnchor.MainPage,
+          );
+        },
+      );
 
       it('should clear isLoading indicator after search is completed', async () => {
         component.isLoading = true;

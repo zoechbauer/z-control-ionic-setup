@@ -16,7 +16,7 @@ describe('FeatureService', () => {
       'instant',
       'get',
       'use',
-      'setDefaultLang',
+      'setFallbackLang',
     ]);
     const toastServiceSpy = jasmine.createSpyObj('ToastService', ['showToast']);
     const functionsStub = {} as Functions;

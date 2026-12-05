@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { Functions } from '@angular/fire/functions';
 
 import { LocalStorageService } from '../services/local-storage.service';
@@ -37,10 +37,15 @@ describe('MainPage', () => {
   let firestoreUtilsServiceSpy: jasmine.SpyObj<FirebaseFirestoreUtilsService>;
 
   beforeEach(async () => {
+    let showBackButtonSub = new BehaviorSubject<boolean>(false);
     utilsServiceSpy = jasmine.createSpyObj('UtilsService', [
       'showOrHideIonTabBar',
       'isPortrait',
-    ]);
+    ],
+  {
+    showBackButtonSub: showBackButtonSub,
+    showBackButton$: showBackButtonSub.asObservable(),
+  });
     firestoreUtilsServiceSpy = jasmine.createSpyObj(
       'FirebaseFirestoreUtilsService',
       ['isContingentExceeded', 'requestStatisticsRefresh'],
@@ -79,27 +84,27 @@ describe('MainPage', () => {
     });
 
     describe('ngOnInit', () => {
-      const TEST_NAME =
-        'should call showOrHideIonTabBar, setupEventListeners, setupSubscriptions, ' +
-        'updateIsContingentExceeded, initFormControls, and getTranslationPlaceholder';
-      it(TEST_NAME, async () => {
-        const showOrHideIonTabBarSpy = utilsServiceSpy.showOrHideIonTabBar;
-        const setupEventListenersSpy = spyOn<any>(
-          component,
-          'setupEventListeners',
-        );
-        const setupSubscriptionsSpy = spyOn<any>(
-          component,
-          'setupSubscriptions',
-        );
+      it(
+        'should call showOrHideIonTabBar, setupEventListeners, and setupSubscriptions', 
+        async () => {
+          const showOrHideIonTabBarSpy = utilsServiceSpy.showOrHideIonTabBar;
+          const setupEventListenersSpy = spyOn<any>(
+            component,
+            'setupEventListeners',
+          );
+          const setupSubscriptionsSpy = spyOn<any>(
+            component,
+            'setupSubscriptions',
+          );
 
-        component.ngOnInit();
-        await fixture.whenStable();
+          component.ngOnInit();
+          await fixture.whenStable();
 
-        expect(showOrHideIonTabBarSpy).toHaveBeenCalled();
-        expect(setupEventListenersSpy).toHaveBeenCalled();
-        expect(setupSubscriptionsSpy).toHaveBeenCalled();
-      });
+          expect(showOrHideIonTabBarSpy).toHaveBeenCalled();
+          expect(setupEventListenersSpy).toHaveBeenCalled();
+          expect(setupSubscriptionsSpy).toHaveBeenCalled();
+        },
+      );
 
       describe('setupEventListeners', () => {
         it('should add resize event listeners', () => {
@@ -133,12 +138,12 @@ describe('MainPage', () => {
           const translate = component.translate;
           // Reset spies if they already exist
           (translate.use as jasmine.Spy).calls.reset();
-          (translate.setDefaultLang as jasmine.Spy).calls.reset();
+          (translate.setFallbackLang as jasmine.Spy).calls.reset();
 
           (component as any).setupSubscriptions();
 
           expect(translate.use).toHaveBeenCalledWith('en');
-          expect(translate.setDefaultLang).toHaveBeenCalledWith('en');
+          expect(translate.setFallbackLang).toHaveBeenCalledWith('en');
         });
       });
     });
@@ -186,9 +191,8 @@ describe('MainPage', () => {
 
     it('should show header, feature and user statistic components', () => {
       const headerComponent = fixture.nativeElement.querySelector('app-header');
-      const featureComponent = fixture.nativeElement.querySelector(
-        'app-feature',
-      );
+      const featureComponent =
+        fixture.nativeElement.querySelector('app-feature');
       const userStatisticComponent =
         fixture.nativeElement.querySelector('app-user-statistic');
 

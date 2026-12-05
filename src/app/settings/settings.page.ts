@@ -1,8 +1,11 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { NgIf } from '@angular/common';
+import {
+  IonAccordionGroup,
+  IonContent,
+} from '@ionic/angular/standalone';
 import { Subscription } from 'rxjs';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
-import { IonContent, IonicModule } from '@ionic/angular';
-import { NgIf } from '@angular/common';
 
 import { environment } from '@env/environment';
 import { LogoType, Tab } from '../shared/enums';
@@ -39,7 +42,8 @@ type AccordionValue = (typeof ACCORDION_VALUES)[number];
   templateUrl: './settings.page.html',
   imports: [
     NgIf,
-    IonicModule,
+    IonAccordionGroup,
+    IonContent,
     TranslatePipe,
     HeaderComponent,
     LanguageAccordionComponent,
@@ -53,7 +57,7 @@ type AccordionValue = (typeof ACCORDION_VALUES)[number];
   ],
 })
 export class SettingsPage implements OnInit, OnDestroy {
-  translate = inject(TranslateService);
+  readonly translate = inject(TranslateService);
   readonly localStorage = inject(LocalStorageService);
   readonly utilsService = inject(UtilsService);
   private readonly firestoreUtilsService = inject(
@@ -111,25 +115,37 @@ export class SettingsPage implements OnInit, OnDestroy {
     this.setupEventListeners();
   }
 
+  /**
+   * Sets up subscriptions for language changes and logo clicks.
+   */
   private setupSubscriptions() {
     this.subscriptions.push(
-      this.localStorage.selectedLanguage$.subscribe(lang => {
+      this.localStorage.selectedLanguage$.subscribe((lang) => {
         this.translate.use(lang);
-        this.translate.setDefaultLang(lang);
+        this.translate.setFallbackLang(lang);
         this.selectedLanguage = lang;
         this.isLoading = false;
       }),
       this.utilsService.logoClicked$.subscribe(() => {
         this.openFeedbackAccordion();
       }),
+      this.utilsService.backButtonClicked$.subscribe(() => {
+        this.showAllAccordionsAndHideBackButton();
+      }),
     );
   }
 
+  /**
+   * Opens the feedback accordion.
+   */
   private openFeedbackAccordion() {
     this.openAccordion = null;
     this.openAccordion = 'z-control';
   }
 
+  /**
+   * Sets up event listeners for window resize events.
+   */
   private setupEventListeners(): void {
     window.addEventListener('resize', () => {
       this.utilsService.showOrHideIonTabBar();
@@ -159,6 +175,8 @@ export class SettingsPage implements OnInit, OnDestroy {
 
     this.openAccordion = value;
     this.showAllAccordions = this.openAccordion == null;
+
+    this.utilsService.showBackButtonSub.next(!this.showAllAccordions);
   }
 
   /**
@@ -193,16 +211,18 @@ export class SettingsPage implements OnInit, OnDestroy {
     if (lang) {
       await this.localStorage.saveSelectedLanguage(lang);
       this.translate.use(lang);
-      this.translate.setDefaultLang(lang);
+      this.translate.setFallbackLang(lang);
     }
   }
 
+
   /**
-   * Opens all accordions by setting the openAccordion to null and showAllAccordions to true.
+   * Shows all accordions and hides the back button.
    */
-  showAll() {
+  showAllAccordionsAndHideBackButton() {
     this.openAccordion = null;
     this.showAllAccordions = true;
+    this.utilsService.showBackButtonSub.next(false);
   }
 
   /**

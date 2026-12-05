@@ -19,6 +19,9 @@ The [docs](.) folder contains categorized guides, troubleshooting steps, and bes
 - **checklist-update-objects.md**  
   Checklist for safely updating nested objects in Angular/TypeScript, including immutability, merging strategies, and unit testing.
 
+- **android-build-update.md**  
+  Summary of Android and Gradle updates for the `z-control QR Code` project, including build and testing process notes.
+
 - **offline-connectivity-handling.md**  
   Guide for handling offline connectivity in the app, including displaying offline-status notifications and graceful error handling when the network is unavailable.
 
@@ -56,6 +59,9 @@ Guides for setting up, running, and improving Angular unit tests with Karma and 
 
 - **clean-android-build-step-by-step.md**  
   Detailed guide for performing a clean Android build, including cleaning artifacts, syncing assets, and rebuilding in Android Studio.
+
+- **android-play-release-debugging.md**  
+  Guide for installing and diagnosing the signed Android release build on physical devices, comparing Play Store installations with local builds using Android Studio or bundletool.
 
 ## D. Google Firebase API
 

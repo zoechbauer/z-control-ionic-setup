@@ -9,6 +9,7 @@
       }
     }
   },
+  
   "------ header page": "-------",
   "HEADER": {
     "CURRENT_PAGE": {
@@ -21,16 +22,11 @@
       "OPEN_FEEDBACK": "Open feedback page",
       "OPEN_HELP": "Open help page",
       "GOTO_MAIN": "Go to main feature page",
-      "GOTO_SETTINGS": "Go to settings page"
+      "GOTO_SETTINGS": "Go to settings page",
+      "GO_BACK": "Go back"
     }
   },
-  "------ footer page": "-------",
-  "FOOTER": {
-    "COUNTRY": "Austria",
-    "TOOLTIP": {
-      "CONTACT_SUPPORT": "Contact z-control support via email"
-    }
-  },
+
   "------ tabs page": "-------",
   "TABS": {
     "MAIN": "Main Feature",
@@ -122,7 +118,13 @@
     },
     "FEEDBACK": {
       "ACCORDION": "Send feedback to z-control",
-      "SEPARATOR": "Feedback"
+      "SEPARATOR": "Feedback",
+      "Z-CONTROL-DESCRIPTION": "Innovative Open Source Solutions & Tools",
+      "ALWAYS_FREE": "Always Free",
+      "COUNTRY": "Austria",
+      "TOOLTIP": {
+        "CONTACT_SUPPORT": "Contact z-control support via email"
+      }
     },
     "PRIVACY": {
       "ACCORDION": "Privacy Policy",

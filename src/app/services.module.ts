@@ -10,14 +10,11 @@ import { LocalStorageService } from './services/local-storage.service';
 @NgModule({
   imports: [
     IonicModule,
-  IonicStorageModule.forRoot({
+    IonicStorageModule.forRoot({
       name: '__mydb',
-      driverOrder: [Drivers.IndexedDB, Drivers.LocalStorage]
-    })
-    ],
-  providers: [
-    UtilsService,
-    LocalStorageService
-  ]
+      driverOrder: [Drivers.IndexedDB, Drivers.LocalStorage],
+    }),
+  ],
+  providers: [UtilsService, LocalStorageService],
 })
-export class ServicesModule { }
+export class ServicesModule {}

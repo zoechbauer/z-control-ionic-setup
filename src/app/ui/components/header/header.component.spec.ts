@@ -21,6 +21,7 @@ describe('HeaderComponent', () => {
 
   const logoClickedSub = new Subject<boolean>();
   const backButtonClickedSub = new Subject<void>();
+  const showBackButtonSub = new BehaviorSubject<boolean>(false);
   const offlineChangedSub = new BehaviorSubject<boolean>(false);
   const _isSmallScreen = false;
   connectionServiceSpy = jasmine.createSpyObj('ConnectivityService', [], {
@@ -42,6 +43,8 @@ describe('HeaderComponent', () => {
     offlineChanged$: offlineChangedSub.asObservable(),
     backButtonClickedSub,
     backButtonClicked$: backButtonClickedSub.asObservable(),
+    showBackButtonSub,
+    showBackButton$: showBackButtonSub.asObservable(),
   };
 
   beforeEach(waitForAsync(() => {
@@ -119,6 +122,32 @@ describe('HeaderComponent', () => {
 
       expect(spy).toHaveBeenCalledWith(true);
     });
+
+    it('should subscribe to showBackButton$ and update showBackButton accordingly', () => {
+      component.showBackButton = false;
+      showBackButtonSub.next(true);
+      fixture.detectChanges();
+      expect(component.showBackButton).toBeTrue();
+
+      showBackButtonSub.next(false);
+      fixture.detectChanges();
+      expect(component.showBackButton).toBeFalse();
+    });
+
+    it('should unsubscribe from all subscriptions on destroy', () => {
+      const subscription1 = jasmine.createSpyObj('Subscription', [
+        'unsubscribe',
+      ]);
+      const subscription2 = jasmine.createSpyObj('Subscription', [
+        'unsubscribe',
+      ]);
+      (component as any).subscriptions = [subscription1, subscription2];
+
+      (component as any).ngOnDestroy();
+
+      expect(subscription1.unsubscribe).toHaveBeenCalled();
+      expect(subscription2.unsubscribe).toHaveBeenCalled();
+    });
   });
 
   describe('template rendering', () => {
@@ -129,6 +158,37 @@ describe('HeaderComponent', () => {
 
       const compiled = fixture.nativeElement as HTMLElement;
       expect(compiled.textContent).toContain('HEADER.NETWORK_OFFLINE');
+    });
+
+    it('should not show offline status in the header when offlineChanged$ emits false', () => {
+      component.currentTab = Tab.MainFeature;
+      offlineChangedSub.next(false);
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      expect(compiled.textContent).not.toContain('HEADER.NETWORK_OFFLINE');
+    });
+
+    it('should show the back button in the header when showBackButton$ emits true', () => {
+      component.currentTab = Tab.Settings;
+      showBackButtonSub.next(true);
+      fixture.detectChanges();
+
+      const backButton = fixture.nativeElement.querySelector(
+        '#go-back',
+      ) as HTMLElement;
+      expect(backButton).toBeTruthy();
+    });
+
+    it('should not show the back button in the header when showBackButton$ emits false', () => {
+      component.currentTab = Tab.Settings;
+      showBackButtonSub.next(false);
+      fixture.detectChanges();
+
+      const backButton = fixture.nativeElement.querySelector(
+        '#go-back',
+      ) as HTMLElement;
+      expect(backButton).toBeNull();
     });
   });
 });

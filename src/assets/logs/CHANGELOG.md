@@ -10,6 +10,29 @@ This project uses a simplified major.minor versioning scheme:
 - Minor versions indicate new features, improvements, and bug fixes.
 - Patch numbers are intentionally omitted; all changes are released as major or minor versions.
 
+## [2.10] – 2026-12-04
+
+### 🚀 Improvements
+
+- Moved Back controls for settings accordions and the privacy policy into the shared header for consistent navigation and improved accessibility.
+- Improved wording on the language selection notes in the language accordion component.
+- Improved small-device and orientation detection with stable viewport height and keyboard-state handling, including while the on-screen keyboard is open.
+
+### 🐛 Fixes
+
+- Fixed header spacing on native Android layouts so small screens no longer hide the header behind the system status bar.
+
+### 🔧 Internal
+
+- Refined the feedback accordion and removed the legacy footer implementation.
+- Removed unnecessary `!important` declarations across the stylesheets for clearer, more maintainable CSS.
+- Migrated deprecated Ionic components to standalone imports for better modularity and maintainability.
+- Enabled SonarLint Connected Mode for the project to improve SonarCloud code-quality integration.
+- Added documentation for the Android build update process specific to the `z-control QR Code` project as an example for update procedures and troubleshooting practices.
+- Added reusable `WindowMockUtils` for consistent window-related unit-test setup.
+- Refined the ESLint configuration and shortened overly long unit-test titles.
+- Updated unit tests; test suite contains **592 specs with 99.6% statement coverage**.
+
 ## [2.9] – 2026-11-04
 
 ### 🚀 Improvements

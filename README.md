@@ -113,6 +113,9 @@ npm run test:watch
 
 # Run tests with code coverage
 npm run test:coverage
+
+# Run one spec once
+npm test -- --watch=false --include='src/app/path/to/changed.spec.ts'
 ```
 
 #### Backend Tests (Vitest + Istanbul)
@@ -122,16 +125,18 @@ See [z-control Backend Functions](https://github.com/zoechbauer/z-control-backen
 ### Building for Android
 
 ```bash
-ionic build --prod
+npm run build
 npx cap sync android
-cd android
-./gradlew buildRelease
+npx cap open android
 ```
+
+Use Android Studio to choose the required build type and signed release configuration. Follow [the mobile installation guide](docs/mobile-installation-guide.md) for local installation and [the Android Play release guide](docs/ANDROID_PLAY_RELEASE_DEBUGGING.md) for release validation.
 
 ## Documentation
 
 - [How to use this setup app](docs/z-control-ionic-setup-usage.md)
-- [Docs index](docs/README.md)
+- [Documentation index](docs/README.md)
+- [AI-assisted development instructions](.github/copilot-instructions.md)
 
 ## Tools
 

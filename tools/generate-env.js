@@ -44,16 +44,18 @@ function makeEnv(prod = false) {
       shortName: v("APP_NAME_SHORT", "My App"),
       showTabsBar: v("SHOW_TABS_BAR", "false").toLowerCase() === "true",
       maxFreeFeatureCharsPerMonthForUser: Number(
-        v("MAX_FREE_FEATURE_CHARS_PER_MONTH_FOR_USER", "10000"),
+        v("MAX_FREE_FEATURE_CHARS_PER_MONTH_FOR_USER", "10000")
       ),
       maxFreeFeatureCharsPerMonth: Number(
-        v("MAX_FREE_FEATURE_CHARS_PER_MONTH", "500000"),
+        v("MAX_FREE_FEATURE_CHARS_PER_MONTH", "500000")
       ),
       maxFreeFeatureCharsBufferPerMonth: Number(
-        v("MAX_FREE_FEATURE_CHARS_BUFFER_PER_MONTH", "5000"),
+        v("MAX_FREE_FEATURE_CHARS_BUFFER_PER_MONTH", "5000")
       ),
       useFirebaseEmulator:
-        v("USE_FIREBASE_EMULATOR", "false").toLowerCase() === "true",
+        !prod && v("USE_FIREBASE_EMULATOR", "false").toLowerCase() === "true",
+      useStagingFunctions:
+        !prod && v("USE_STAGING_FUNCTIONS", "false").toLowerCase() === "true",
       programmerDevices: {
         updateUsermap:
           v("PROGRAMMER_DEVICES_UPDATE_USERMAP", "false").toLowerCase() ===
@@ -73,7 +75,6 @@ function makeEnv(prod = false) {
       appId: v("FIREBASE_APP_ID", ""),
       measurementId: v("FIREBASE_MEASUREMENT_ID", ""),
     },
-    useStagingFunctions: v("USE_STAGING_FUNCTIONS", "false") === "true",
     firebaseStaging: {
       apiKey: v("FIREBASE_STAGING_API_KEY", ""),
       authDomain: v("FIREBASE_STAGING_AUTH_DOMAIN", ""),
@@ -93,10 +94,10 @@ fs.writeFileSync(path.join(outDir, "environment.ts"), makeEnv(false), "utf8");
 fs.writeFileSync(
   path.join(outDir, "environment.prod.ts"),
   makeEnv(true),
-  "utf8",
+  "utf8"
 );
 console.log(
-  "Generated environment files: src/environments/environment.ts(.prod).",
+  "Generated environment files: src/environments/environment.ts(.prod)."
 );
 
 // optional: replace placeholder in src/index.html if present
@@ -115,12 +116,16 @@ try {
       console.log("Replaced measurement id placeholder in src/index.html");
     }
     if (isStaging) {
-      console.log("Using staging Firebase configuration");
+      console.log(
+        "Development uses the staging Firebase configuration; production uses the deployed Firebase configuration."
+      );
     }
     const usingEmulator =
       v("USE_FIREBASE_EMULATOR", "false").toLowerCase() === "true";
     if (usingEmulator) {
-      console.log("Using Firebase emulator");
+      console.log(
+        "Firebase Emulator enabled for development only; production uses deployed Firebase services."
+      );
     }
   }
 } catch (e) {

@@ -12,6 +12,7 @@ import {
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { Capacitor } from '@capacitor/core';
 
 import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
 import { provideAuth, getAuth } from '@angular/fire/auth';
@@ -33,6 +34,66 @@ import { environment } from '@env/environment';
 import { networkErrorInterceptor } from './interceptors/network-error.interceptor';
 
 /**
+ * Determine if Firebase emulators should be used.
+ * Emulators are allowed only in non-production builds
+ */
+function useEmulator(): boolean {
+  if (environment.production) {
+    return false;
+  }
+  return environment.app?.useFirebaseEmulator ?? false;
+}
+
+/**
+ * Resolve the emulator host based on runtime location.
+ * Extend this function if you need additional host mappings (emulators, emulator over adb, etc).
+ */
+function resolveEmulatorHost(): string | undefined {
+  if (!useEmulator()) return undefined;
+
+  const host = globalThis.location?.hostname ?? '';
+
+  if (host === 'localhost' || host === '127.0.0.1') {
+    return Capacitor.isNativePlatform() ? undefined : '127.0.0.1';
+  }
+
+  // Example: developer device LAN IP mapping kept from original logic
+  if (host === '10.0.0.68') {
+    return '10.0.0.68';
+  }
+
+  return undefined;
+}
+
+/**
+ * Create and return Firebase providers.
+ * This keeps emulator wiring isolated from the top-level provider list.
+ */
+function createFirebaseProviders() {
+  const emulatorHost = resolveEmulatorHost();
+
+  const firestoreProvider = provideFirestore(() => {
+    const firestore = getFirestore();
+    if (emulatorHost) {
+      console.log('Connecting to Firestore emulator with host:', emulatorHost);
+      connectFirestoreEmulator(firestore, emulatorHost, 8080);
+    }
+    return firestore;
+  });
+
+  const functionsProvider = provideFunctions(() => {
+    const functions = getFunctions();
+    if (emulatorHost) {
+      console.log('Connecting to Functions emulator with host:', emulatorHost);
+      connectFunctionsEmulator(functions, emulatorHost, 5001);
+    }
+    return functions;
+  });
+
+  return [firestoreProvider, functionsProvider];
+}
+
+/**
  * Application configuration for the Ionic Angular app, including routing,
  * HTTP client, translation, and Firebase setup.
  */
@@ -45,65 +106,17 @@ export const appConfig: ApplicationConfig = {
     }),
     provideHttpClient(withInterceptors([networkErrorInterceptor])),
     provideRouter(routes, withPreloading(PreloadAllModules)),
-
     importProvidersFrom(ServicesModule),
-
     provideTranslateService({ fallbackLang: 'de' }),
     ...provideTranslateHttpLoader({
       prefix: './assets/i18n/',
       suffix: '.json',
     }),
-
     provideFirebaseApp(() =>
-      initializeApp(FirebaseCredentials.getFirebaseCredentials()),
+      initializeApp(FirebaseCredentials.getFirebaseCredentials())
     ),
     provideAuth(() => getAuth()),
-    // DRY: Helper to get emulator host or undefined if not using emulator
-    (() => {
-      const getEmulatorHost = () => {
-        if (!environment.app.useFirebaseEmulator) {
-          return undefined;
-        }
-
-        const host = globalThis.location.hostname;
-
-        if (host === 'localhost' || host === '127.0.0.1') {
-          return '127.0.0.1';
-        }
-
-        if (host === '10.0.0.68') {
-          return '10.0.0.68';
-        }
-
-        return undefined;
-      };
-
-      return [
-        provideFirestore(() => {
-          const firestore = getFirestore();
-          const emulatorHost = getEmulatorHost();
-          if (emulatorHost) {
-            console.log(
-              'Connecting to Firestore emulator with host:',
-              emulatorHost,
-            );
-            connectFirestoreEmulator(firestore, emulatorHost, 8080);
-          }
-          return firestore;
-        }),
-        provideFunctions(() => {
-          const functions = getFunctions();
-          const emulatorHost = getEmulatorHost();
-          if (emulatorHost) {
-            console.log(
-              'Connecting to Functions emulator with host:',
-              emulatorHost,
-            );
-            connectFunctionsEmulator(functions, emulatorHost, 5001);
-          }
-          return functions;
-        }),
-      ];
-    })(),
+    // Firebase service providers (firestore + functions). Emulator wiring is isolated in createFirebaseProviders().
+    ...createFirebaseProviders(),
   ],
 };

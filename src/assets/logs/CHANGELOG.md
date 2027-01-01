@@ -10,16 +10,25 @@ This project uses a simplified major.minor versioning scheme:
 - Minor versions indicate new features, improvements, and bug fixes.
 - Patch numbers are intentionally omitted; all changes are released as major or minor versions.
 
-## [2.11] – YYYY-MM-DD
+## [2.11] – 2027-01-01
+
+### 🚀 Improvements
+
+- Firebase Emulator and Firebase Staging integrations are disabled in production, even when configured in environment settings.
 
 ### 🔧 Internal
 
 - Updated Angular, Capacitor, Ionic, Karma, Jasmine, ESLint, and TypeScript dependencies.
+- Updated `localStorageService` to create Storage automatically when it is unavailable.
+- Refactored `app.config.ts` to make the application configuration easier to maintain.
+- Added missing entries to `.env.local.template`, which is used to generate `.env.local`.
+- Updated `generate-env.js` and the environment template files.
+- Updated `docs/firebase-config-environment-files.md` with improved Firebase configuration guidance.
 - Added `docs/npm-dependency-workflow.md` to document recommended npm dependency workflows, including install, ci, and update commands.
 - Added important documentation from other z&#8209;control apps, as this app serves as a template for creating new apps.
 - Added GitHub Copilot instructions in the `.github` directory.
 - Improved `docs/README.md` by linking to every document listed in it.
-- Test suite contains **592 specs with 99.6% statement coverage**.
+- Test suite contains **597 specs with 99.6% statement coverage**.
 
 ## [2.10] – 2026-12-04
 

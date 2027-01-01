@@ -1,6 +1,8 @@
 # z-control IONIC Setup
 
-The z-control IONIC Setup app is a starter template and utility for building Ionic applications within the z-control ecosystem. It provides a structured foundation with built-in features like quota management, tab-based navigation, and comprehensive documentation to help developers quickly create and deploy their own Ionic apps.
+Ship with built-in quota management from day one, instead of scrambling to add usage limits after free users run up your cloud bill.
+
+The z-control IONIC Setup app is a **starter template and utility for building Ionic applications within the z&#8209;control ecosystem**. It provides a structured foundation with built-in features like quota management, tab-based navigation, and comprehensive documentation to help developers quickly create and deploy their own Ionic apps.
 
 ## Features
 
@@ -9,6 +11,7 @@ The z-control IONIC Setup app is a starter template and utility for building Ion
 - **Built-in help**: Help page for step-by-step instructions and FAQs
 - **Offline indicator**: Shows when the app is offline and unable to access the Feature service
 - **Structure for Settings**: Dedicated settings tab with accordions for configuration, Feedback, Change-log, Privacy Policy, and support
+- **Backend**: powered by [z-control Backend Functions](https://github.com/zoechbauer/z-control-backend-functions)
 
 Download now for free and use it to create your own Ionic apps!
 
@@ -41,6 +44,7 @@ The Android app is **available only to the z-control team in Google Play Interna
 - **Backend**: Firebase (Firestore, Cloud Functions, Hosting) managed by [z-control Backend Functions](https://github.com/zoechbauer/z-control-backend-functions) repository
 - **Testing**: Karma + Jasmine (frontend), Vitest (backend)
 - **Deployment**: Capacitor (Android) for Frontend
+- **AI**: Github Copilot
 
 ## 📁 Project Structure
 

@@ -16,6 +16,7 @@ export const environment = {
     maxFreeFeatureCharsBufferPerMonth:
       __MAX_FREE_FEATURE_CHARS_BUFFER_PER_MONTH__,
     useFirebaseEmulator: __USE_FIREBASE_EMULATOR__,
+    useStagingFunctions: __USE_STAGING_FUNCTIONS__,
     programmerDevices: {
       updateUsermap: __PROGRAMMER_DEVICES_UPDATE_USERMAP__,
       devices: [
@@ -37,7 +38,6 @@ export const environment = {
     appId: __FIREBASE_APP_ID__,
     measurementId: __FIREBASE_MEASUREMENT_ID__,
   },
-  useStagingFunctions: __USE_STAGING_FUNCTIONS__,
   firebaseStaging: {
     apiKey: '__FIREBASE_STAGING_API_KEY__',
     authDomain: '__FIREBASE_STAGING_AUTH_DOMAIN__',
